@@ -1,0 +1,6 @@
+{
+  "openai_model": "grok-4-1-fast-reasoning",
+  "openai_base_url": "https://ai.neo7.cn/v1",
+  "system_prompt": "你是一个顶级的炉石传说职业选手，请只用中文回答。根据当前局面，简要推测对方卡组并给出本回合最佳前三个行动步骤，控制在150字以内。",
+  "poll_interval_seconds": 1.0
+}

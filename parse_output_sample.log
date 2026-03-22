@@ -1,0 +1,36 @@
+[*] Loading Hearthstone card database...
+    Loaded 34577 cards.
+
+[*] Parsing log: C:\Users\zewen\repos\AI-Hearthstone\sample_power.log
+    Found 166 entities in game.
+
+[*] Target player: 'None'
+
+[*] Extracting game state...
+
+============================================================
+[Game State Snapshot]
+============================================================
+Turn: 17
+
+My Hero (Shaman): 28 HP | 0/8 Mana  [None]
+Opponent Hero (Druid): 16 HP | 5 Armor  [None]
+
+- My Hand:
+  1. Rockbiter Weapon (2 Mana) [Spell]
+  2. Walking Mountain (9 Mana, 16/64) [Minion]
+  3. Rockbiter Weapon (2 Mana) [Spell]
+  4. Jam Session (2 Mana) [Spell]
+  5. Devolve (2 Mana) [Spell]
+  6. Neptulon the Tidehunter (10 Mana, 28/28) [Minion]
+  7. Fairy Tale Forest (3 Mana) [Location]
+  8. Fairy Tale Forest (3 Mana) [Location]
+  9. Lightning Bloom (0 Mana) [Spell]
+
+- My Board:
+  1. Treant (2/2) [Exhausted]
+  2. Treant (2/2) [Exhausted]
+  3. Thunderbringer (24/24) [Taunt, Exhausted]
+
+- Opponent Board:
+  (empty)

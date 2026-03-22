@@ -1,0 +1,4 @@
+hearthstone
+python-hslog
+openai
+python-dotenv
