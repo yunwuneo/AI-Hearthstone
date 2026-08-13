@@ -1,3 +1,5 @@
+
+
 # AI-Hearthstone 🎮🤖
 
 一个智能炉石传说 AI 教练工具，实时监听游戏日志，通过 OpenAI 大语言模型为玩家提供最优决策建议。
@@ -82,7 +84,7 @@ MY_PLAYER_ID=1
 
 **配置说明**：
 - `openai_model`: 使用的 AI 模型（支持自定义 API 端点）
-- `openai_base_url`: API 服务地址（默认使用兼容 OpenAI 的服务）
+- `openai_base_url`: API 服务地址（留空则默认使用官方 OpenAI 接口）
 - `system_prompt`: AI 系统提示词，定义了 AI 的角色和回应风格
 - `poll_interval_seconds`: 日志轮询间隔（秒），控制 CPU 使用率
 
