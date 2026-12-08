@@ -1,2 +1,21 @@
-_pycache_/
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Environment & secrets
 .env
+
+# Logs & debug outputs
+debug.txt
+main_result.txt
+*.log
+!samples/*.log
+
+# Local personal deck playbooks & fast caches
+data/
+.cache/

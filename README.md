@@ -1,268 +1,136 @@
-# AI-Hearthstone 🎮🤖
+# AI-Hearthstone
 
-一个智能炉石传说 AI 教练工具，实时监听游戏日志，通过 OpenAI 大语言模型为玩家提供最优决策建议。
+一个炉石传说（Hearthstone）**世界冠军级实时 AI 教练、确定性斩杀精算器、桌面透明战术悬浮窗与拟人化自动打牌引擎**：实时解析本地 `Power.log` / `Decks.log` / `LoadingScreen.log`，通过服务端精确合法动作校验、74 张全职业奥秘零误排推理、对手手牌逐槽追踪与 `<1ms` 过墙斩杀精算，既可作为顶级辅助教练，也可开启 `--autoplay` 像真人一样自然打牌。
 
-## 📋 项目概述
+## 核心能力全景
 
-AI-Hearthstone 是一个三阶段开发的项目：
-- **Phase 1**: 游戏日志解析与游戏状态提取
-- **Phase 2**: 实时游戏监听与 AI 决策建议（当前阶段）
-- **Phase 3**: 扩展功能与优化
+- **Phase 1 — 全量局面与 2026 新机制解析**
+  - 支持多局自动切片、真实 BattleTag 识别、多语言卡牌数据库本地二进制缓存（热启动 `<0.15s`）。
+  - 完整覆盖现代机制：奇利亚斯豪华版 3000 型与伊莉斯定制地标模块化描述、奥丁 `TTN_811e` 护甲转攻光环、泰坦三技能可用状态、星舰待发射与发射费、星灵/人类/异虫阵营、灌注层数、地标跨回合冷却、任务/任务线/目标进度、残骸、疲劳、锻造/可交易/临时牌。
+- **Phase 2 — 服务端合法协议与零漂移同步**
+  - 直接解析 `GameState.DebugPrintOptions()` 与 `DebugPrintEntityChoices()`（发现 / 探底 / 牛头人备牌 / 抉择 / 星舰发射 / 双目标战吼），自动消歧可交易与锻造双 `POWER` 选项，**确保每一步操作 100% 符合服务端合法规则**。
+  - 通过 `GameState` 与 `PowerTaskList` 状态操作码零漂移计数及 `ChoiceCardMgr ... BEGIN` 信号精准同步动画结算，杜绝在动画未结束时提前误点。
+- **Phase 3 — 确定性斩杀精算、奥秘推理与套牌长期沉淀**
+  - **亚毫秒级斩杀与生存精算器**（实测平均 `0.43ms`）：精准处理嘲讽过墙、圣盾、复生、剧毒、突袭禁打脸、魔免、风怒/超级风怒、1 耐久风怒武器陷阱、埃辛诺斯壁垒垫刀、奥丁叠甲爆发、星灵巨像/阿塔尼斯、莱妮莎双倍低费法术、英雄解嘲讽反伤与亡语嘲讽防护；同步估算敌方下回合叫杀威胁（`DEAD_ON_BOARD` / `LETHAL_IF_TAUNT_SILENCED` / `WITHIN_META_BURST` / `SAFE`）。
+  - **74 张全职业奥秘零误排追踪 & 对手手牌追踪**：自动识别标准/狂野奥秘池，结合空位/满手/反制级联保护精准排除不可能奥秘并给出最佳测秘顺序；逐槽追踪对手每张手牌的抽取回合、起手保留、衍生来源、幸运币与锻造状态。
+  - **套牌本地长期沉淀（`data/decks/*.md`）**：自动读取 `Decks.log` 解码 30/40 张主牌与牛头人/奇利亚斯备牌，开局确立 `【本局核心思路】` 贯穿全场，战后自动复盘迭代更新本地档案。
+- **Phase 4 — 拟人化自动打牌与多模态安全护盾**
+  - **4:3 Hor+ 跨分辨率棋盘映射**：统一适配 16:9（1080p/1440p）、16:10、21:9 带鱼屏与任意窗口尺寸，并针对手牌 Z 轴右遮左重叠实现防误触左露出带精确定位与随从插空站位偏移校正。
+  - **拟人鼠标准动力学**：WindMouse + 三次贝塞尔弧线 + 最小加加速度钟形速度曲线 + 2D 高斯安全热区采样 + 菲茨定律时间缩放；按操作类型自动选择拖拽（随从/锻造/交易）或点选（指向法术防中途卡顿误炸自己）。
+  - **回合内闭环重规划 + 连贯动作队列**：执行过牌/发现/探底/锻造/触发奥秘后自动重新观察新局面；确定性多步序列自动缓存队列执行，避免重复请求大模型导致读绳；读绳 `<17s` 自动切回毫秒级本地大师启发式兜底。
+  - **四重物理安全护盾**：`F12` / `Pause` 急停热键、前台窗口严苛校验（切屏绝不误点其他程序）、人工晃动鼠标即时接管离合器、拖拽中途急停先原地右键取消回手再松开左键。
+- **Phase 5 — 桌面透明战术悬浮窗 HUD & 真实对局回放基准台**
+  - 纯标准库 `tkinter` + Win64 分层鼠标穿透窗口（不抢焦点、不进 `Alt+Tab`、`F9` 一键显隐、顶栏悬停自动可点击交互），支持棋盘动态贝塞尔指向箭头、斩杀/叫杀高亮横幅、流式思路输出、对手手牌徽章与奥秘推理卡片。
+  - `--benchmark` 一键回放本地全部历史 `Power.log` / `Power_old.log` 对局，逐决策点审计解析稳定性、服务端动作合法率与精算耗时。
 
-该项目监听 Hearthstone 的 Power.log 日志文件，实时解析游戏状态，并在玩家回合时调用 OpenAI API 获取专业级别的游戏策略建议。
+## 项目结构
 
-## 🎯 核心功能
-
-1. **Power.log 实时监听**：监听 Hearthstone 日志文件的变化
-2. **游戏状态解析**：将二进制日志转换为结构化的游戏状态信息
-3. **智能决策建议**：基于当前局面，AI 分析对方卡组并推荐最优前三步行动
-4. **多语言支持**：使用中文与玩家交互
-5. **会话管理**：自动检测新游戏开始，动态切换日志文件
-
-## 🛠️ 技术栈
-
-- **语言**：Python 3.x
-- **日志解析**：`python-hslog`（Hearthstone 官方日志解析库）
-- **卡牌数据**：`hearthstone`（官方卡牌库）
-- **AI 模型**：OpenAI API（可配置）
-- **环境管理**：`python-dotenv`
-
-## 📦 依赖
-
+```text
+AI-Hearthstone/
+├── ai_hearthstone/
+│   ├── card_db.py        # 卡牌数据库加载（多语言 + 本地二进制高速缓存 + 奥秘索引）
+│   ├── protocol.py       # 2026 Power.log / LoadingScreen.log 合法选项、弹窗与动画同步协议
+│   ├── tracker.py        # 对手手牌逐槽追踪、74 奥秘零误排推理与对手形态分类
+│   ├── parser.py         # Power.log 多局切片、实体树与现代机制状态提取
+│   ├── solver.py         # 亚毫秒级确定性过墙斩杀、反斩杀叫杀与牌序精算引擎
+│   ├── strategy.py       # 结构化动作规划、服务端合法落地校验与大师级本地启发式大脑
+│   ├── geometry.py       # 4:3 Hor+ 跨分辨率棋盘/手牌 Z 轴防遮挡/插空坐标映射引擎
+│   ├── vision.py         # 零依赖 Win32 GDI 客户端截图、纯 Python PNG 编码与画面静止检测
+│   ├── human_input.py    # Win64 SendInput、WindMouse+贝塞尔拟人轨迹与四重安全急停守卫
+│   ├── overlay.py        # 桌面透明置顶战术悬浮窗 HUD（穿透控制、动态箭头与流式输出）
+│   ├── autoplay.py       # 闭环回合内决策、队列连贯执行、读绳兜底与拟人代打编排器
+│   ├── watcher.py        # 实时日志流监听（行缓冲防截断）、回合/弹窗驱动与防卡死看门狗
+│   ├── benchmark.py      # 历史对局多场回放、服务端合法率与精算耗时审计基准台
+│   ├── deck.py           # 卡组代码解码、Decks.log 识别与剩余牌库追踪
+│   ├── playbook.py       # 本地 Markdown 套牌档案与战后经验沉淀
+│   ├── formatter.py      # 局面快照、战术报告、合法动作列表与 Prompt 组装
+│   ├── llm.py            # OpenAI 兼容大模型客户端（流式、结构化 JSON、多模态视觉与复盘）
+│   ├── config.py         # 配置加载与 Power.log 自动发现
+│   ├── console.py        # Windows UTF-8 彩色终端输出
+│   └── cli.py            # 命令行总入口
+├── samples/              # 示例对局日志
+├── tests/                # 完整单元测试与真实日志集成测试套件
+├── main.py               # 启动入口
+├── config.json           # 默认配置
+├── pyproject.toml        # 项目与 pytest 配置
+└── requirements.txt      # Python 依赖
 ```
-hearthstone
-python-hslog
-openai
-python-dotenv
-```
 
-## 🚀 快速开始
+## 快速开始
 
-### 1. 环境准备
+### 1. 安装依赖
 
-```bash
-# 克隆项目
-git clone https://github.com/yunwuneo/AI-Hearthstone.git
-cd AI-Hearthstone
+推荐使用 Python 3.10+ 虚拟环境：
 
-# 安装依赖
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-### 2. 配置
+### 2. 配置 `.env`
 
-创建 `.env` 文件，配置以下环境变量：
+复制 `.env.example` 为 `.env` 并填写：
 
 ```env
-# Hearthstone Power.log 路径（通常在 Logs 文件夹根目录或其子文件夹中）
-POWER_LOG_PATH=C:/Users/YourUsername/AppData/Local/Blizzard/Hearthstone/Logs
-
-# OpenAI API 密钥（如果使用官方 API）
+POWER_LOG_PATH=C:/Program Files (x86)/Hearthstone/Logs
 OPENAI_API_KEY=sk-xxxxx
-
-# 玩家 ID（可选，默认为 1）
-MY_PLAYER_ID=1
+# 可选：留空自动识别己方玩家
+# MY_PLAYER_ID=
 ```
 
-**查找 Hearthstone Logs 路径**：
-- Windows: `%APPDATA%/Local/Blizzard/Hearthstone/Logs`
-- Mac: `~/Library/Preferences/Blizzard/Hearthstone/Logs`
-- Linux: `~/.local/share/Blizzard/Hearthstone/Logs`（若已安装）
+### 3. 常用运行模式
 
-### 3. 配置文件 (config.json)
+**实时大师教练 + 桌面战术悬浮窗（默认不接管鼠标）：**
 
-```json
-{
-  "openai_model": "grok-4-1-fast-reasoning",
-  "openai_base_url": "https://ai.neo7.cn/v1",
-  "system_prompt": "你是一个顶级的炉石传说职业选手，请只用中文回答。根据当前局面，简要推测对方卡组并给出本回合最佳前三个行动步骤，控制在150字以内。",
-  "poll_interval_seconds": 1.0
-}
+```powershell
+python main.py --overlay
 ```
 
-**配置说明**：
-- `openai_model`: 使用的 AI 模型（支持自定义 API 端点）
-- `openai_base_url`: API 服务地址（默认使用兼容 OpenAI 的服务）
-- `system_prompt`: AI 系统提示词，定义了 AI 的角色和回应风格
-- `poll_interval_seconds`: 日志轮询间隔（秒），控制 CPU 使用率
+**拟人化全自动打牌模式（含悬浮窗，按 `F12` 或晃动鼠标随时紧急接管暂停）：**
 
-### 4. 运行
-
-```bash
-python main.py
+```powershell
+python main.py --autoplay --overlay
+# 开启对局结束后自动结算并排队下一局：
+python main.py --autoplay --overlay --auto-queue
+# 纯本地零延迟启发式+斩杀精算自动打牌（无需消耗 API）：
+python main.py --autoplay --heuristic-only --overlay
+# 拟人轨迹模拟演练（不移动真实鼠标）：
+python main.py --autoplay --simulate-input
 ```
 
-程序会输出如下信息：
-```
-[*] Loading Hearthstone card database…
-    [background] Loading cardxml...
-    [background] Loaded 10000+ cards
+**离线分析、历史对局基准回放与套牌管理：**
 
-[*] Watching: C:/Users/.../Power.log
-    Poll interval: 1.0s  |  Model: grok-4-1-fast-reasoning
-    Waiting for your turn…
+```powershell
+# 离线分析单个 Power.log（含确定性斩杀与威胁精算）：
+python main.py --analyze samples/sample_power.log
+python main.py --analyze samples/sample_power.log --ask
 
-============================================================
-  🎮  Turn 1 — YOUR TURN
-============================================================
+# 回放审计本机全部历史炉石对局（验证 0 崩溃与 100% 服务端合法率）：
+python main.py --benchmark
+python main.py --benchmark samples/sample_power.log --benchmark-json report.json
 
-[Game State Snapshot]
-...
-[AI Coach Response]
-```
-
-## 📊 游戏状态格式
-
-AI 接收的游戏状态包含以下信息：
-
-```
-[Game State Snapshot]
-Turn: 5
-
-My Hero (Warrior): 20 HP | 5 Armor | 4/8 Mana [Player Name]
-Opponent Hero (Mage): 18 HP | 15/10 Mana [Opponent Name]
-
-- My Hand:
-  1. 火焰冲击 (3 Mana, 6/1) [Spell]
-  2. 盾牌格挡 (1 Mana) [Spell]
-  
-- My Board:
-  1. 海巨人 (4/5) [Taunt]
-  2. 圣光之喜 (3/2)
-
-- Opponent Board:
-  1. 冰霜新星 (2/3) [Frozen]
+# 查看/同步 Decks.log 中的全部本地套牌档案：
+python main.py --decks
+python main.py --sync-all-decks
+python main.py --import-deck "自定义 战士3"
+python main.py --add-note "战士3" "对阵快攻起手必留小斧子与清理污染"
 ```
 
-## 🔧 核心模块说明
+### 4. CLI 完整参数速查
 
-### 1. 配置加载 (`load_config`)
-- 从 `.env` 文件读取环境变量
-- 加载 `config.json` 配置
-- 自动解析 Power.log 路径
+- **实时教练**：`--dry-run`、`--deck DECK`、`--no-reflect`、`--player-id ID`、`--locale zhCN|enUS`、`--with-card-text` / `--no-card-text`、`--config PATH`、`--debug`
+- **拟人自动打牌**：`--autoplay`、`--heuristic-only`、`--simulate-input`、`--auto-queue`、`--speed FLOAT`（倍率越高越快，默认 `1.0`）
+- **战术悬浮窗**：`--overlay`（`F9` 显隐切换，`F12` 急停暂停）
+- **离线分析与基准回放**：`--analyze LOG_PATH`、`--ask`、`--benchmark [LOGS_PATH]`、`--benchmark-json OUT_JSON`
+- **套牌档案管理**：`--decks`、`--sync-all-decks`、`--import-deck DECK`、`--reanalyze`、`--add-note DECK NOTE`
 
-### 2. 卡牌数据库 (`init_card_db`)
-- 后台线程异步加载官方卡牌数据
-- 支持超时控制
-- 缓存机制避免重复加载
+## 运行测试
 
-### 3. 日志解析 (`parse_log_content`)
-- 将原始日志文本转换为游戏对象
-- 使用 `hslog` 库处理 Hearthstone 专有格式
-- 错误处理与异常捕获
-
-### 4. 游戏状态提取 (`extract_game_state`)
-- 解析双方英雄信息（生命值、护甲、法力值）
-- 提取手牌与场地随从信息
-- 识别特殊能力标签（嘲讽、圣盾、冰冻等）
-
-### 5. 实时监听 (`tail_and_watch`)
-- 轮询 Power.log 文件新内容
-- 检测回合变化与玩家轮次
-- 自动检测新游戏开始（新会话文件夹）
-- 调用 AI 获取决策建议
-
-### 6. AI 决策 (`ask_llm`)
-- 调用 OpenAI 兼容 API
-- 传递系统提示词和游戏状态
-- 返回格式化的建议文本
-
-## 🎯 使用场景
-
-1. **玩家学习工具**：提升竞技水平
-2. **卡组分析**：基于当前局面推测对方卡组
-3. **决策支持**：在关键时刻获取专业建议
-4. **游戏研究**：分析高阶玩家的决策逻辑
-
-## ⚙️ 自定义选项
-
-### 修改 AI 角色
-
-编辑 `config.json` 的 `system_prompt`：
-
-```json
-"system_prompt": "你是一个炉石传说游戏解说员，用幽默的方式评价玩家的决策…"
+```powershell
+pytest -v
 ```
 
-### 更改 AI 模型
-
-```json
-"openai_model": "gpt-4",
-"openai_base_url": "https://api.openai.com/v1"
-```
-
-### 调整轮询间隔
-
-```json
-"poll_interval_seconds": 2.0  // 增加间隔以降低 CPU 使用率
-```
-
-## 🐛 故障排除
-
-### Power.log 找不到
-- 确保 Hearthstone 已启动至少一次
-- 检查 `POWER_LOG_PATH` 环境变量是否正确
-- 日志通常位于最近修改的带时间戳的子文件夹中
-
-### 卡牌数据库加载失败
-- 首次运行可能需要 30-60 秒下载卡牌数据
-- 确保网络连接正常
-- 查看控制台的黄色警告信息
-
-### API 调用失败
-- 验证 `OPENAI_API_KEY` 是否正确
-- 检查 `openai_base_url` 是否可访问
-- 查看错误消息了解具体原因
-
-### 回合检测不正确
-- 使用 `MY_PLAYER_ID` 环境变量指定玩家 ID
-- 尝试设置为 1 或 2
-- 查看 DEBUG 日志输出
-
-## 📝 日志输出颜色说明
-
-- 🔵 **青色 (CYAN)**：普通信息与提示
-- 🟢 **绿色 (GREEN)**：成功操作与卡牌数据加载
-- 🟡 **黄色 (YELLOW)**：警告与调试信息
-- 🔴 **红色 (RED)**：错误与异常
-
-## 🔐 隐私与安全
-
-- API 密钥存储在 `.env` 文件中（不提交到 Git）
-- 所有敏感信息都在本地处理
-- 日志文件只在本地读取
-
-## 📄 项目结构
-
-```
-AI-Hearthstone/
-├── main.py                 # 主程序
-├── config.json            # 配置文件
-├── requirements.txt       # 依赖列表
-├── .env                   # 环境变量（不上传）
-├── .gitignore            # Git 忽略配置
-└── README.md             # 本文件
-```
-
-## 🤝 贡献指南
-
-欢迎提交 Issue 和 Pull Request！
-
-## 📜 许可证
+## 许可证
 
 MIT License
-
-## 👨‍💻 作者
-
-yunwuneo
-
-## 🙏 致谢
-
-- Hearthstone 官方库提供者
-- OpenAI 和各类 LLM API 提供商
-- python-hslog 社区维护者
-
----
-
-**最后更新**：2026年3月
-**项目状态**：Phase 2 - 实时监听与决策建议 ✅

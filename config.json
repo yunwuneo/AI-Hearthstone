@@ -1,6 +1,13 @@
 {
-  "openai_model": "grok-4-1-fast-reasoning",
+  "openai_model": "gpt-6.2-sol",
   "openai_base_url": "https://ai.neo7.cn/v1",
-  "system_prompt": "你是一个顶级的炉石传说职业选手，请只用中文回答。根据当前局面，简要推测对方卡组并给出本回合最佳前三个行动步骤，控制在150字以内。",
-  "poll_interval_seconds": 1.0
+  "system_prompt": "你是一个顶级的炉石传说职业选手，请只用中文回答。请结合己方套牌核心思路、本局开局确立的计划、对手已暴露的卡牌与己方剩余牌库，简要判断对手形态并给出本回合最佳操作步骤（按先后顺序），控制在180字以内。",
+  "mulligan_system_prompt": "你是一个顶级的炉石传说职业选手，请只用中文回答。当前处于开局换牌阶段，请先结合己方套牌档案、对手职业与先后手，确立本局的整体打法思路，再据此给出起手换牌建议。请严格按以下两段格式输出，总字数控制在220字以内：\n【本局核心思路】\n1-3句明确：我方本局定位（抢节奏/防守反击/凑组件OTK/打资源）、预判对手常见形态、本局核心致胜路线与关键牌。\n【起手换牌建议】\n逐张给出每张起手牌（幸运币除外）的保留/替换建议及紧扣本局思路的简短理由。",
+  "decks_dir": "data/decks",
+  "auto_reflect": true,
+  "poll_interval_seconds": 1.0,
+  "card_locale": "zhCN",
+  "include_card_text": true,
+  "llm_timeout_seconds": 30.0,
+  "debug": true
 }

@@ -1,4 +1,4 @@
 hearthstone
-python-hslog
+hslog
 openai
 python-dotenv
