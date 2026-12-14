@@ -9,6 +9,8 @@ venv/
 
 # Environment & secrets
 .env
+.env.*
+!.env.example
 
 # Logs & debug outputs
 debug.txt
