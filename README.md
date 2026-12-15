@@ -1,5 +1,12 @@
 # AI-Hearthstone
 
+> [!NOTE]
+> **项目仍在积极开发中，当前功能极可能不稳定**
+>
+> 本项目目前处于早期开发阶段，日志解析、战术求解、悬浮窗展示以及自动操作等功能均在持续迭代与重构中，实际使用中可能会遇到兼容性问题、计算偏差或运行异常，**暂不建议将其视为稳定可用的成品工具**。
+>
+> 我们非常渴望并恳切期待更多朋友加入进来一起开发！无论你是擅长 Python 工程、`Power.log` 协议分析、博弈/斩杀算法、Windows GUI 交互，还是愿意帮忙测试、提供对局日志样本、改进文档或提出建议，都热烈欢迎通过提交 [Issue](https://github.com/yunwuneo/AI-Hearthstone/issues) 或 [Pull Request](https://github.com/yunwuneo/AI-Hearthstone/pulls) 与我们共同完善这个项目。
+
 <div align="center">
   <p>从本地《炉石传说》日志计算斩杀和生存威胁，在 Windows 悬浮窗中查看回合建议与对手手牌线索。</p>
   <p>
